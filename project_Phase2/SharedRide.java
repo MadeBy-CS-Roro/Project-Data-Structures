@@ -3,8 +3,8 @@ public class SharedRide extends Ride implements ISharedRide {
     private IBST<Integer, IRider> Riders;
 
     // constructor to initialize the shared ride with pickup and drop-off Date/Time values, driver, and list of riders
-    public SharedRide(String PL, IDateTime PT, String DL, IDateTime DT, IDriver D, int rideID){
-        super(rideID, PL, PT, DL, DT, D);
+    SharedRide(int rideId, String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, IDriver driver){
+        super(rideId, pickupLocation, dropoffLocation, timeSlot, driver);
         Riders = new BST<Integer,IRider>();
     }
 
@@ -44,12 +44,4 @@ public class SharedRide extends Ride implements ISharedRide {
                 "\n\triders=\n" + getParticipants() + '}';
     }
 
-    public static void main(String[] args){
-        SharedRide test = new SharedRide("City1", new DateTime(2026, 3, 3, 3, 0), "City2", new DateTime(2026, 3, 4, 3, 0), new Driver(5, "Ali", "0551111111", "ABC1111", VehicleType.SEDAN), 1);
-        test.addParticipant(new Rider(5, "Ali", "0551111111", "a@x.com", "Riyadh"));
-        test.addParticipant(new Rider(6, "Ali", "0551111111", "a@x.com", "Riyadh"));
-        test.addParticipant(new Rider(4, "Ali", "0551111111", "a@x.com", "Riyadh"));
-
-        System.out.println(test);
-    }
 }
