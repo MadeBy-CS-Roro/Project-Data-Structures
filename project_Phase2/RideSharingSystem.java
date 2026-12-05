@@ -13,7 +13,7 @@ public class RideSharingSystem implements IRideSharingSystem {
     private IBST<String, IBST<Integer, IRide>> ridesByPickupLocation;
     private IBST<IDateTime, IBST<Integer, IRide>> ridesByPickupDateTime;
 
-    private int nextRide;
+    private int nextRide; // For generating unique ride IDs
 
     // Constructor
     public RideSharingSystem() {
@@ -50,11 +50,11 @@ public class RideSharingSystem implements IRideSharingSystem {
                     String phoneNumber = fields[3].trim();
                     String homeCity = fields[4].trim();
                     Rider rider = new Rider(riderId, name, email, phoneNumber, homeCity);
-                    if (addRider(rider)) {
+                    if (addRider(rider)) { // Add the rider to the system and increment the count if successful
                         loadedCount++;
                     } 
                 } catch (Exception e) {
-                    continue;
+                    continue; // Skip this line and continue with the next one if there is an error parsing the fields
                 }
             }
             br.close();
@@ -90,7 +90,7 @@ public class RideSharingSystem implements IRideSharingSystem {
                         loadedCount++;
                     
                 } catch (Exception e) {
-                    continue;
+                    continue; // Skip this line and continue with the next one if there is an error parsing the fields
                 }
             }
             br.close();
@@ -176,6 +176,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         if (ridersByID.findKey(rider.getId())) {
             return false; // Rider with this ID already exists
         }
+        // Insert the rider into the ridersByID BST and add to the nested BSTs
         if (ridersByID.insert(rider.getId(), rider)) {
             addToNested(ridersByName, rider.getName(), rider.getId(), rider);
             addToNested(ridersByHomeCity, rider.getHomeCity(), rider.getId(), rider);
@@ -227,12 +228,12 @@ public class RideSharingSystem implements IRideSharingSystem {
         for (Node<IRide> current = rides.getHead(); current != null; current = current.getNext()) {
             IRide r = current.getData();
             if (r instanceof PrivateRide)
-                cancelRide(r.getRideId());
+                cancelRide(r.getRideId()); // Cancel the private ride if the rider is part of it
             else {
                 ISharedRide shared = (ISharedRide) r;
-                shared.removeParticipantById(riderId);
-                rider.getSchedule().removeKey(r.getTimeSlot());
-                if (shared.isEmpty())
+                shared.removeParticipantById(riderId); // Remove the rider from the shared ride
+                rider.getSchedule().removeKey(r.getTimeSlot()); // Remove the ride from the rider's schedule
+                if (shared.isEmpty()) // If the shared ride has no participants left, cancel it
                     cancelRide(r.getRideId());
             }
         }
