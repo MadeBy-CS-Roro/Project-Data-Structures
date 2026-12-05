@@ -344,6 +344,9 @@ public class RideSharingSystem implements IRideSharingSystem {
         if (driver.getSchedule().findKey(timeSlot))
             return -1; // The driver has a conflicting ride
 
+        if(driver.getSchedule().findKey(timeSlot))
+            return -1; // Driver has a scheduling conflict
+
         IBST<Integer, IRider> checkedRiders = new BST<>();
         for (int riderId : riderIds) { // Check on each rider if they all exist
             if (!ridersByID.findKey(riderId))
