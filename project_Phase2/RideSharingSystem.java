@@ -102,7 +102,7 @@ public class RideSharingSystem implements IRideSharingSystem {
 
     // Loads rides from a CSV file. All referenced riders and the assigned driver
     // must already exist. It must enforce conflict rules
-    // Returns the number of drivers loaded if successful; -1 otherwise.
+    // Returns the number of rides loaded if successful; -1 otherwise.
     public int loadRidesFromCSV(String ridesFilePath) {
         int loadedCount = 0;
         BufferedReader br;
@@ -275,7 +275,7 @@ public class RideSharingSystem implements IRideSharingSystem {
             return new LinkedList<>();
     }
 
-    // Get all drivers sorted alphabetically by driver name.
+    // All drivers, sorted by ID.
     public LinkedList<IDriver> getAllDrivers() {
         return driversByID.inOrder();
     }
@@ -341,6 +341,8 @@ public class RideSharingSystem implements IRideSharingSystem {
             return -1; // Driver not found
 
         IDriver driver = driversByID.retrieve();
+        if (driver.getSchedule().findKey(timeSlot))
+            return -1; // The driver has a conflicting ride
 
         IBST<Integer, IRider> checkedRiders = new BST<>();
         for (int riderId : riderIds) { // Check on each rider if they all exist
@@ -550,7 +552,7 @@ public class RideSharingSystem implements IRideSharingSystem {
     }
 
     // Helping methods for the indexes
-    // To add for the nestde BST
+    // To add to the nested BST
     private <K extends Comparable<K>, T> void addToNested(IBST<K, IBST<Integer, T>> outer, K key, int id, T obj) {
         if (outer.findKey(key)) {
             outer.retrieve().insert(id, obj);
@@ -561,7 +563,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         }
     }
 
-    // To remove form the nested BST
+    // To remove from the nested BST
     private <K extends Comparable<K>, T> void removeFromNested(IBST<K, IBST<Integer, T>> outer, K key, int id) {
         if (!outer.findKey(key))
             return;

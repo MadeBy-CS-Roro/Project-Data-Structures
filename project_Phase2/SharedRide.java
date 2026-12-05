@@ -1,36 +1,36 @@
 public class SharedRide extends Ride implements ISharedRide {
      
-    private IBST<Integer, IRider> Riders;
+    private IBST<Integer, IRider> riders;
 
     // constructor to initialize the shared ride with pickup and drop-off Date/Time values, driver, and list of riders
     SharedRide(int rideId, String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, IDriver driver){
         super(rideId, pickupLocation, dropoffLocation, timeSlot, driver);
-        Riders = new BST<Integer,IRider>();
+        riders = new BST<Integer,IRider>();
     }
 
     // Returns the list of riders participating in this shared ride.
     public LinkedList<IRider> getParticipants(){
-        return Riders.inOrder();
+        return riders.inOrder();
     }
 
     // Adds a rider to the shared ride.
     public boolean addParticipant(IRider rider){
-        return Riders.insert(rider.getId(), rider);
+        return riders.insert(rider.getId(), rider);
     }
 
     // Checks whether a rider with the given ID is participating in this shared ride.
     public boolean hasRider(int riderId){
-        return Riders.findKey(riderId);
+        return riders.findKey(riderId);
     }
 
     // Removes a rider with the given ID from the shared ride.
     public boolean removeParticipantById(int riderId){
-        return Riders.removeKey(riderId);
+        return riders.removeKey(riderId);
     }
 
     // Checks whether the shared ride has no riders.
     public boolean isEmpty(){
-        return Riders.size() == 0;
+        return riders.size() == 0;
     }
 
 	// Returns a formatted string describing the ride.

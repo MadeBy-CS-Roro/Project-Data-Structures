@@ -14,11 +14,6 @@ public class PrivateRide extends Ride implements IPrivateRide {
         return rider;
     }
 
-    // set the rider assigned to this private ride
-    public void setRider(IRider rider) {
-        this.rider = rider;
-    }
-
     // return a formatted string describing the private ride, including the rider
     public String toString() {
         return "PrivateRide{\n\trideID = " + rideID
