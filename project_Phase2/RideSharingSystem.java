@@ -341,9 +341,6 @@ public class RideSharingSystem implements IRideSharingSystem {
             return -1; // Driver not found
 
         IDriver driver = driversByID.retrieve();
-        if (driver.getSchedule().findKey(timeSlot))
-            return -1; // The driver has a conflicting ride
-
         if(driver.getSchedule().findKey(timeSlot))
             return -1; // Driver has a scheduling conflict
 
