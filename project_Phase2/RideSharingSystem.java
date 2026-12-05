@@ -286,6 +286,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         if (!driversByID.findKey(driverId))
             return false;// Driver not found
         IDriver driver = driversByID.retrieve();
+        // Cancel all rides assigned to this driver
         LinkedList<IRide> rides = driver.getSchedule().inOrder();
         for (Node<IRide> current = rides.getHead(); current != null; current = current.getNext()) {
             IRide r = current.getData();
@@ -387,9 +388,12 @@ public class RideSharingSystem implements IRideSharingSystem {
         // Remove the ride from the driver and rider(s) schedule
         ride.getDriver().getSchedule().removeKey(ride.getTimeSlot());
 
+        // If the ride is a private ride, remove it from the rider's schedule; if it's a shared ride, remove it from all participants' schedules
         if (ride instanceof PrivateRide) {
             ((PrivateRide) ride).getRider().getSchedule().removeKey(ride.getTimeSlot());
-        } else { // SharedRide
+        }
+        // If the ride is a shared ride, remove it from all participants' schedules
+        else { // SharedRide
             LinkedList<IRider> riders = ((SharedRide) ride).getParticipants();
             for (Node<IRider> current = riders.getHead(); current != null; current = current.getNext()) {
                 current.getData().getSchedule().removeKey(ride.getTimeSlot());
@@ -419,8 +423,14 @@ public class RideSharingSystem implements IRideSharingSystem {
 
     // Searches for all rides that involve a rider with the given name
     public LinkedList<IRide> searchRidesByRiderName(String riderName) {
+        // If the rider name is null or empty, return an empty list
+        if (riderName == null || riderName.isEmpty()) {
+            return new LinkedList<>();
+        }
+        // Create a new BST to store the found rides
         IBST<Integer, IRide> found = new BST<>();
         if (ridersByName.findKey(riderName)) {
+            // If the rider name is found, retrieve the list of riders with that name and iterate through their schedules to find all rides associated with them
             LinkedList<IRider> riders = ridersByName.retrieve().inOrder();
             for (Node<IRider> p = riders.getHead(); p != null; p = p.getNext()) {
                 LinkedList<IRide> rides = p.getData().getSchedule().inOrder();
@@ -478,8 +488,11 @@ public class RideSharingSystem implements IRideSharingSystem {
     public LinkedList<IDriver> findAvailableDrivers(ITimeSlot timeSlot, VehicleType vehicleType) {
         LinkedList<IDriver> result = new LinkedList<>();
 
+        // Check if there are drivers of the specified vehicle type
         if (driversByVehicleType.findKey(vehicleType)) {
+            // Retrieve the list of drivers of the specified vehicle type and check their schedules for availability
             LinkedList<IDriver> drivers = driversByVehicleType.retrieve().inOrder();
+            // Check each driver to see if they have a scheduling conflict with the specified time slot
             for (Node<IDriver> current = drivers.getHead(); current != null; current = current.getNext()) {
                 if (!current.getData().getSchedule().findKey(timeSlot)) {
                     result.addLast(current.getData());
@@ -555,9 +568,12 @@ public class RideSharingSystem implements IRideSharingSystem {
     // Helping methods for the indexes
     // To add to the nested BST
     private <K extends Comparable<K>, T> void addToNested(IBST<K, IBST<Integer, T>> outer, K key, int id, T obj) {
+        // If the outer BST already has the key, retrieve the inner BST and insert the object into it; otherwise, create a new inner BST and insert the object into it, then insert the new inner BST into the outer BST
         if (outer.findKey(key)) {
             outer.retrieve().insert(id, obj);
-        } else {
+        } 
+        // If the outer BST does not have the key, create a new inner BST, insert the object into it, and then insert the new inner BST into the outer BST
+        else {
             IBST<Integer, T> inner = new BST<>();
             inner.insert(id, obj);
             outer.insert(key, inner);
@@ -566,8 +582,10 @@ public class RideSharingSystem implements IRideSharingSystem {
 
     // To remove from the nested BST
     private <K extends Comparable<K>, T> void removeFromNested(IBST<K, IBST<Integer, T>> outer, K key, int id) {
+        // If the outer BST does not have the key, return; otherwise, retrieve the inner BST and remove the object from it. If the inner BST becomes empty after removal, remove the key from the outer BST as well
         if (!outer.findKey(key))
             return;
+        // If the outer BST has the key, retrieve the inner BST and remove the object from it. If the inner BST becomes empty after removal, remove the key from the outer BST as well
         IBST<Integer, T> inner = outer.retrieve();
         inner.removeKey(id);
         if (inner.empty())

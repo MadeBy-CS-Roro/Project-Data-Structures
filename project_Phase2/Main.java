@@ -1,5 +1,5 @@
-import java.util.Scanner;
 import java.util.InputMismatchException;
+import java.util.Scanner;
 public class Main{
     public static void main(String[] args) {
         RideSharingSystem rideSharingSystem = new RideSharingSystem();
@@ -316,6 +316,7 @@ public class Main{
     public static int minHeight(int n){
         return (int) Math.ceil(Math.log(n + 1) / Math.log(2) - 1e-9);
     }
+    // Method to parse a string into an IDateTime object
     public static IDateTime parse(String s) {
         String[] dateTime = s.trim().split(" ");
         String[] d = dateTime[0].split("/");
